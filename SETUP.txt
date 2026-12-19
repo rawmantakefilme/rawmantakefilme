@@ -1,0 +1,7 @@
+1. Go to sheets.new (Google Sheets) -> Extensions -> Apps Script.
+2. Paste apps-script.gs, Save (email and password are already set in it).
+3. Deploy -> New deployment -> type "Web app" -> Execute as: Me, Who has access: Anyone -> Deploy. Allow permissions.
+4. Copy the Web app URL.
+5. Paste that URL in index.html (SHEET_URL) and admin.html (URL_), replacing PASTE_YOUR_APPS_SCRIPT_URL_HERE.
+6. Upload both files to your site. Open yourdomain.com/admin.html and sign in.
+Every enquiry is also saved in the "Bookings" tab of your Google Sheet.

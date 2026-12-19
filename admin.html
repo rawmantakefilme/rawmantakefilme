@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin · Bookings</title>
+<style>
+:root{--bg:#F4EBE2;--ink:#3b2a22;--line:#d9c9b8;--rose:#7a2e3a}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1714;--ink:#f1e6da;--line:#3a2e28;--rose:#e0a0aa}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:20px}
+h1{font-weight:500;margin:0 0 14px}.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:6px}
+button{cursor:pointer}button.p{background:var(--rose);color:#fff;border-color:var(--rose)}
+#login{max-width:320px;margin:20vh auto;display:grid;gap:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card b{font-size:17px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:8px 0;font-size:14px}.meta span{opacity:.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}a{color:var(--rose)}
+.s{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+</style></head><body>
+<div id="login"><h1>Admin</h1><input id="em" type="email" placeholder="Email ID" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="p" id="go">Sign in</button><small id="err"></small></div>
+<div id="app" hidden><h1>Bookings <small id="count"></small></h1>
+<div class="bar"><input id="q" placeholder="Search name, phone, city…"><select id="f"><option value="">All status</option><option>New</option><option>Contacted</option><option>Confirmed</option><option>Lost</option></select><button id="csv">Export CSV</button><button id="rf">Refresh</button><button id="out">Sign out</button></div>
+<div id="list"></div></div>
+<script>
+var URL_='PASTE_YOUR_APPS_SCRIPT_URL_HERE',key='',email='',rows=[];
+var $=function(i){return document.getElementById(i)};
+function esc(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
+function api(q){return fetch(URL_+'?email='+encodeURIComponent(email)+'&key='+encodeURIComponent(key)+(q||'')).then(function(r){return r.json()})}
+function load(){return api().then(function(d){if(d.error){throw 0}rows=d.rows;$('login').hidden=true;$('app').hidden=false;render()})}
+function render(){
+  var q=$('q').value.toLowerCase(),f=$('f').value;
+  var v=rows.filter(function(r){return(!f||r.status===f)&&(!q||JSON.stringify(r).toLowerCase().indexOf(q)>-1)});
+  $('count').textContent='('+v.length+')';
+  $('list').innerHTML=v.map(function(r){var ph=String(r.phone).replace(/\D/g,'');
+    return '<div class="card"><div class="row"><b>'+esc(r.name)+'</b><span class="s">'+esc(r.status)+'</span></div><div class="meta"><div><span>Event</span><br>'+esc(r.event)+'</div><div><span>Service</span><br>'+esc(r.service)+'</div><div><span>Date</span><br>'+esc(String(r.date).slice(0,10)||'—')+'</div><div><span>Venue</span><br>'+esc(r.venue||'—')+'</div></div><div>'+esc(r.notes)+'</div><div class="row" style="margin-top:10px"><a href="tel:'+esc(r.phone)+'">Call</a><a target="_blank" rel="noopener" href="https://wa.me/'+ph+'">WhatsApp</a><select data-row="'+r.row+'">'+['New','Contacted','Confirmed','Lost'].map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select><small style="opacity:.6">'+esc(new Date(r.received).toLocaleString())+'</small></div></div>'}).join('')||'<p>No bookings yet.</p>';
+}
+$('list').addEventListener('change',function(e){var s=e.target;if(s.dataset.row)api('&action=status&row='+s.dataset.row+'&value='+encodeURIComponent(s.value)).then(load)});
+$('go').onclick=function(){key=$('pw').value;email=$('em').value.trim();load().then(function(){try{sessionStorage.k=key;sessionStorage.e=email}catch(e){}}).catch(function(){$('err').textContent='Wrong email/password, or script URL not set'})};
+$('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+$('q').oninput=$('f').onchange=render;$('rf').onclick=load;
+$('out').onclick=function(){try{sessionStorage.clear()}catch(e){}location.reload()};
+$('csv').onclick=function(){var h=['received','name','phone','event','service','date','venue','notes','status'];
+  var c=[h.join(',')].concat(rows.map(function(r){return h.map(function(k){return'"'+String(r[k]==null?'':r[k]).replace(/"/g,'""')+'"'}).join(',')})).join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(c);a.download='bookings.csv';a.click()};
+try{if(sessionStorage.k){key=sessionStorage.k;email=sessionStorage.e||'';load().catch(function(){})}}catch(e){}
+</script></body></html>

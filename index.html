@@ -297,10 +297,12 @@ footer p{font-family:var(--sans);font-size:10px;letter-spacing:.3em;text-transfo
     document.querySelectorAll('#mosaic .tile').forEach(function(t){t.classList.toggle('hide',f!=='all'&&t.dataset.c!==f)});
   });
   var WA='918401732994',msg='';
+  var SHEET_URL='PASTE_YOUR_APPS_SCRIPT_URL_HERE';
   document.getElementById('bookForm').addEventListener('submit',function(ev){
     ev.preventDefault();
     var g=function(id){return document.getElementById(id).value.trim()};
     msg='Hi Raw Man Take Films! I would like to book.\n\nName: '+g('n')+'\nPhone: '+g('p')+'\nEvent: '+g('t')+'\nService: '+g('s')+'\nDate: '+(g('d')||'Not decided')+'\nCity/Venue: '+(g('v')||'-')+'\nNotes: '+(g('m')||'-');
+    if(SHEET_URL.indexOf('http')===0){try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({name:g('n'),phone:g('p'),event:g('t'),service:g('s'),date:g('d'),venue:g('v'),notes:g('m')})})}catch(e){}}
     var url='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
     document.getElementById('wa').href=url;
     this.style.display='none';document.getElementById('sent').style.display='block';
